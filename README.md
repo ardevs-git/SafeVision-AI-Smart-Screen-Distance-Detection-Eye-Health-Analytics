@@ -1,20 +1,79 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# 👁️ SafeVision AI  
+### Smart Screen Distance Monitoring App using AI  
 
-# Run and deploy your AI Studio app
+![GitHub repo size](https://img.shields.io/github/repo-size/your-username/safevision-ai)
+![GitHub stars](https://img.shields.io/github/stars/your-username/safevision-ai?style=social)
+![GitHub forks](https://img.shields.io/github/forks/your-username/safevision-ai?style=social)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Platform](https://img.shields.io/badge/platform-Android-blue)
+![Tech](https://img.shields.io/badge/AI-Computer%20Vision-orange)
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/64f25c72-532d-4fd8-81c4-58a4f9977327
+## 🚀 Overview
 
-## Run Locally
+**SafeVision AI** is an intelligent mobile application that helps protect users’ eye health by monitoring the distance between the user's face and the smartphone screen using AI-powered face detection.
 
-**Prerequisites:**  Node.js
+It uses the device’s **front camera** and real-time processing to detect unsafe viewing distances and instantly alerts the user.
 
+---
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## 🎯 Problem Statement
+
+Modern digital habits lead to:
+
+- 👀 Eye strain  
+- 🤕 Headaches  
+- 👓 Vision problems  
+- 🪑 Poor posture  
+
+Most users unknowingly use phones at harmful distances.
+
+---
+
+## 💡 Solution
+
+SafeVision AI provides:
+
+- 📸 Real-time face detection  
+- 📏 Distance estimation  
+- ⚠️ Instant alerts  
+- 🔔 Smart notifications  
+
+---
+
+## 🧠 Key Features
+
+- ✅ AI-based face detection  
+- ✅ Real-time distance monitoring  
+- ✅ Instant warning system  
+- ✅ Background processing  
+- ✅ Lightweight & fast  
+- ✅ Privacy-first (no data stored)
+
+---
+
+## 🏗️ Tech Stack
+
+| Category            | Technology |
+|--------------------|-----------|
+| 📱 Frontend        | React Native (Expo) |
+| 🤖 AI / ML         | TensorFlow Lite / ML Kit |
+| 📷 Camera          | Expo Camera API |
+| 🔔 Notifications   | Expo Notifications |
+| ☁️ Backend (Optional) | Firebase / Node.js |
+
+---
+
+## 📱 App Workflow
+
+```text
+User opens app
+     ↓
+Front camera starts
+     ↓
+Face detected
+     ↓
+Distance calculated
+     ↓
+Too close? → Alert 🚨
