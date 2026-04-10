@@ -1,79 +1,47 @@
 # 👁️ SafeVision AI  
-### Smart Screen Distance Monitoring App using AI  
 
-![GitHub repo size](https://img.shields.io/github/repo-size/your-username/safevision-ai)
-![GitHub stars](https://img.shields.io/github/stars/your-username/safevision-ai?style=social)
-![GitHub forks](https://img.shields.io/github/forks/your-username/safevision-ai?style=social)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Platform](https://img.shields.io/badge/platform-Android-blue)
-![Tech](https://img.shields.io/badge/AI-Computer%20Vision-orange)
+> A simple idea to protect your eyes from screen overuse — built using AI.
 
 ---
 
-## 🚀 Overview
+## Why I Built This
 
-**SafeVision AI** is an intelligent mobile application that helps protect users’ eye health by monitoring the distance between the user's face and the smartphone screen using AI-powered face detection.
+Honestly, I noticed something about myself (and almost everyone around me) — we use our phones way too close to our eyes.
 
-It uses the device’s **front camera** and real-time processing to detect unsafe viewing distances and instantly alerts the user.
+Over time, this leads to:
+- Eye strain  
+- Headaches  
+- Blurred vision  
 
----
+But the problem is… we don’t even realize it while using the phone.
 
-## 🎯 Problem Statement
+So I thought — what if the phone itself could warn us?
 
-Modern digital habits lead to:
-
-- 👀 Eye strain  
-- 🤕 Headaches  
-- 👓 Vision problems  
-- 🪑 Poor posture  
-
-Most users unknowingly use phones at harmful distances.
+That’s how **SafeVision AI** was born.
 
 ---
 
-## 💡 Solution
+## 💡 What This App Does
 
-SafeVision AI provides:
+SafeVision uses your phone’s **front camera** to detect how close your face is to the screen.
 
-- 📸 Real-time face detection  
-- 📏 Distance estimation  
-- ⚠️ Instant alerts  
-- 🔔 Smart notifications  
+If you’re too close, it simply:
+- ⚠️ Shows a warning  
+- 🔔 Sends a notification  
 
----
-
-## 🧠 Key Features
-
-- ✅ AI-based face detection  
-- ✅ Real-time distance monitoring  
-- ✅ Instant warning system  
-- ✅ Background processing  
-- ✅ Lightweight & fast  
-- ✅ Privacy-first (no data stored)
+That’s it — simple, but useful.
 
 ---
 
-## 🏗️ Tech Stack
-
-| Category            | Technology |
-|--------------------|-----------|
-| 📱 Frontend        | React Native (Expo) |
-| 🤖 AI / ML         | TensorFlow Lite / ML Kit |
-| 📷 Camera          | Expo Camera API |
-| 🔔 Notifications   | Expo Notifications |
-| ☁️ Backend (Optional) | Firebase / Node.js |
-
----
-
-## 📱 App Workflow
+## 🚀 How It Works
 
 ```text
-User opens app
-     ↓
-Front camera starts
-     ↓
-Face detected
-     ↓
-Distance calculated
-     ↓
-Too close? → Alert 🚨
+Open the app  
+   ↓  
+Camera starts automatically  
+   ↓  
+Face is detected  
+   ↓  
+Distance is calculated  
+   ↓  
+Too close? → Warning appears 🚨
