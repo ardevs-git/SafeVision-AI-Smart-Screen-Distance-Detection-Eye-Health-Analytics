@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and eye health summary",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "eyeHealthScore": { "type": "number", "description": "Current eye health score from 0-100" },
+        "totalScreenTime": { "type": "number", "description": "Total screen time in minutes" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Session": {
+      "title": "Session",
+      "description": "A single screen usage session",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "duration": { "type": "number", "description": "Duration in minutes" },
+        "avgDistance": { "type": "number", "description": "Average distance in cm" },
+        "warningCount": { "type": "number" },
+        "riskLevel": { "type": "string", "enum": ["Safe", "Moderate", "High Risk"] }
+      },
+      "required": ["uid", "startTime"]
+    },
+    "UsageLog": {
+      "title": "UsageLog",
+      "description": "Real-time distance logs during a session",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "distance": { "type": "number" },
+        "isUnsafe": { "type": "boolean" }
+      },
+      "required": ["uid", "sessionId", "timestamp", "distance"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profile data"
+    },
+    "/sessions/{sessionId}": {
+      "schema": "Session",
+      "description": "Historical session data"
+    },
+    "/usageLogs/{logId}": {
+      "schema": "UsageLog",
+      "description": "Granular distance logs"
+    }
+  }
+}

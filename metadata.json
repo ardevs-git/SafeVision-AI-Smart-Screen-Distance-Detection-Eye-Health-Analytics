@@ -1,0 +1,5 @@
+{
+  "name": "SafeVision AI",
+  "description": "Smart Screen Distance Detection and Eye Health Analytics System. Uses computer vision to monitor face-to-screen distance and provide health insights.",
+  "requestFramePermissions": ["camera"]
+}

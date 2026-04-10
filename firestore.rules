@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required)
+    //   - displayName: string
+    //   - email: string (required)
+    //   - eyeHealthScore: number
+    //   - totalScreenTime: number
+    //   - lastUpdated: timestamp
+    //
+    // Collection: sessions
+    // Document ID: auto-generated
+    // Fields:
+    //   - uid: string (required)
+    //   - startTime: timestamp (required)
+    //   - endTime: timestamp
+    //   - duration: number
+    //   - avgDistance: number
+    //   - warningCount: number
+    //   - riskLevel: string (Safe, Moderate, High Risk)
+    //
+    // Collection: usageLogs
+    // Document ID: auto-generated
+    // Fields:
+    //   - uid: string (required)
+    //   - sessionId: string (required)
+    //   - timestamp: timestamp (required)
+    //   - distance: number (required)
+    //   - isUnsafe: bool (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function requestUidMatches() {
+      return isAuthenticated() && request.auth.uid == request.resource.data.uid;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string && isValidEmail(data.email) &&
+             (!('eyeHealthScore' in data) || (data.eyeHealthScore is number && data.eyeHealthScore >= 0 && data.eyeHealthScore <= 100)) &&
+             (!('totalScreenTime' in data) || (data.totalScreenTime is number && data.totalScreenTime >= 0));
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasAll(['uid', 'startTime']) &&
+             data.uid is string &&
+             data.startTime is timestamp &&
+             (!('endTime' in data) || data.endTime is timestamp) &&
+             (!('duration' in data) || data.duration is number) &&
+             (!('avgDistance' in data) || data.avgDistance is number) &&
+             (!('warningCount' in data) || data.warningCount is number) &&
+             (!('riskLevel' in data) || data.riskLevel in ['Safe', 'Moderate', 'High Risk']);
+    }
+
+    function isValidUsageLog(data) {
+      return data.keys().hasAll(['uid', 'sessionId', 'timestamp', 'distance', 'isUnsafe']) &&
+             data.uid is string &&
+             data.sessionId is string &&
+             data.timestamp is timestamp &&
+             data.distance is number &&
+             data.isUnsafe is bool;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if requestUidMatches() && isValidSession(request.resource.data);
+      allow update: if isDocOwner() && isValidSession(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /usageLogs/{logId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if requestUidMatches() && isValidUsageLog(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+    
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}
