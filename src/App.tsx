@@ -2,10 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   auth, 
   db, 
-  googleProvider, 
-  signInWithPopup, 
-  signOut, 
-  onAuthStateChanged, 
+  onAuthStateChanged,
+  signInAnonymously,
   FirebaseUser,
   handleFirestoreError,
   OperationType
@@ -28,7 +26,6 @@ import CameraView from './components/CameraView';
 import Dashboard from './components/Dashboard';
 import { 
   Eye, 
-  LogOut, 
   Play, 
   Square, 
   LayoutDashboard, 
@@ -58,12 +55,13 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      setLoading(false);
       if (u) {
-        // Fetch user profile and sessions
-        fetchUserData(u.uid);
+        setUser(u);
+        await fetchUserData(u.uid);
         subscribeToSessions(u.uid);
+      } else {
+        // Automatically sign in anonymously if no user
+        signInAnonymously(auth).catch(err => console.error("Anonymous sign-in failed:", err));
       }
     });
     return unsubscribe;
@@ -80,15 +78,15 @@ export default function App() {
         // Create initial user profile
         await setDoc(doc(db, 'users', uid), {
           uid,
-          email: auth.currentUser?.email,
-          displayName: auth.currentUser?.displayName,
           eyeHealthScore: 100,
           totalScreenTime: 0,
           lastUpdated: serverTimestamp()
         });
       }
+      setLoading(false);
     } catch (e) {
       console.error("Error fetching user data", e);
+      setLoading(false);
     }
   };
 
@@ -196,41 +194,14 @@ export default function App() {
     }
   };
 
-  const login = () => signInWithPopup(auth, googleProvider);
-  const logout = () => signOut(auth);
-
-  if (loading) {
+  if (loading || !user) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <div className="text-center">
           <Eye className="w-16 h-16 text-blue-500 animate-pulse mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-white">SafeVision AI</h1>
+          <p className="text-slate-500 text-sm mt-2">Initializing Secure Session...</p>
         </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-md w-full bg-slate-900 p-8 rounded-3xl border border-slate-800 shadow-2xl text-center"
-        >
-          <div className="w-20 h-20 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Eye className="w-10 h-10 text-blue-500" />
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">SafeVision AI</h1>
-          <p className="text-slate-400 mb-8">Protect your eyes with smart distance detection and real-time health analytics.</p>
-          <button 
-            onClick={login}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-3 shadow-lg shadow-blue-500/20"
-          >
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-6 h-6 bg-white rounded-full p-1" alt="Google" />
-            Continue with Google
-          </button>
-        </motion.div>
       </div>
     );
   }
@@ -249,13 +220,10 @@ export default function App() {
         <div className="flex items-center gap-4">
           <div className="hidden md:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full">
             <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-xs font-semibold text-slate-600">AI Monitoring Active</span>
+            <span className="text-xs font-semibold text-slate-600">Guest Mode Active</span>
           </div>
-          <button onClick={logout} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500">
-            <LogOut className="w-5 h-5" />
-          </button>
-          <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-sm">
-            <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" />
+          <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-sm bg-slate-100 flex items-center justify-center">
+            <UserIcon className="w-6 h-6 text-slate-400" />
           </div>
         </div>
       </header>
@@ -393,12 +361,14 @@ export default function App() {
                   <hr className="border-slate-100" />
 
                   <div className="space-y-4">
-                    <h4 className="font-bold text-slate-900">Profile Information</h4>
+                    <h4 className="font-bold text-slate-900">Session Status</h4>
                     <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl">
-                      <img src={user.photoURL || ''} alt="" className="w-12 h-12 rounded-full" />
+                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <UserIcon className="w-6 h-6 text-blue-600" />
+                      </div>
                       <div>
-                        <p className="font-bold text-slate-900">{user.displayName}</p>
-                        <p className="text-sm text-slate-500">{user.email}</p>
+                        <p className="font-bold text-slate-900">Guest Mode</p>
+                        <p className="text-sm text-slate-500">Data is saved locally to this device.</p>
                       </div>
                     </div>
                   </div>
