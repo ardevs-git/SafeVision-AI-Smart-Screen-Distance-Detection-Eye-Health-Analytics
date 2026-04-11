@@ -16,6 +16,12 @@ export default function CameraView({ onDistanceUpdate, safeThreshold }: CameraVi
   const [isTooClose, setIsTooClose] = useState(false);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const safeThresholdRef = useRef(safeThreshold);
+
+  // Update ref when prop changes
+  useEffect(() => {
+    safeThresholdRef.current = safeThreshold;
+  }, [safeThreshold]);
 
   // Heuristic for distance estimation
   // Average face width in pixels at 30cm is roughly 1/3 of the frame width on many webcams
@@ -32,6 +38,8 @@ export default function CameraView({ onDistanceUpdate, safeThreshold }: CameraVi
   useEffect(() => {
     if (!videoRef.current || !canvasRef.current) return;
 
+    let isMounted = true;
+
     const faceDetection = new FaceDetection({
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`,
     });
@@ -42,6 +50,8 @@ export default function CameraView({ onDistanceUpdate, safeThreshold }: CameraVi
     });
 
     faceDetection.onResults((results: Results) => {
+      if (!isMounted) return;
+      
       let currentDist: number | null = null;
       if (results.detections.length > 0) {
         const detection = results.detections[0];
@@ -51,53 +61,59 @@ export default function CameraView({ onDistanceUpdate, safeThreshold }: CameraVi
         currentDist = estimateDistance(boundingBox.width);
         setDistance(currentDist);
         onDistanceUpdate(currentDist);
-        setIsTooClose(currentDist < safeThreshold);
+        setIsTooClose(currentDist < safeThresholdRef.current);
       } else {
         setDistance(null);
         setIsTooClose(false);
       }
 
       // Draw results on canvas
-      const canvasCtx = canvasRef.current!.getContext('2d')!;
-      canvasCtx.save();
-      canvasCtx.clearRect(0, 0, canvasRef.current!.width, canvasRef.current!.height);
-      
-      // Optional: Draw bounding box for visual feedback
-      if (results.detections.length > 0 && currentDist !== null) {
-        const detection = results.detections[0];
-        const { xCenter, yCenter, width, height } = detection.boundingBox;
-        const x = (xCenter - width / 2) * canvasRef.current!.width;
-        const y = (yCenter - height / 2) * canvasRef.current!.height;
-        const w = width * canvasRef.current!.width;
-        const h = height * canvasRef.current!.height;
+      if (canvasRef.current) {
+        const canvasCtx = canvasRef.current.getContext('2d')!;
+        canvasCtx.save();
+        canvasCtx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        
+        if (results.detections.length > 0 && currentDist !== null) {
+          const detection = results.detections[0];
+          const { xCenter, yCenter, width, height } = detection.boundingBox;
+          const x = (xCenter - width / 2) * canvasRef.current.width;
+          const y = (yCenter - height / 2) * canvasRef.current.height;
+          const w = width * canvasRef.current.width;
+          const h = height * canvasRef.current.height;
 
-        canvasCtx.strokeStyle = currentDist < safeThreshold ? '#ef4444' : '#22c55e';
-        canvasCtx.lineWidth = 3;
-        canvasCtx.strokeRect(x, y, w, h);
+          canvasCtx.strokeStyle = currentDist < safeThresholdRef.current ? '#ef4444' : '#22c55e';
+          canvasCtx.lineWidth = 3;
+          canvasCtx.strokeRect(x, y, w, h);
+        }
+        canvasCtx.restore();
       }
-      canvasCtx.restore();
     });
 
     const camera = new Camera(videoRef.current, {
       onFrame: async () => {
-        await faceDetection.send({ image: videoRef.current! });
+        if (isMounted && videoRef.current) {
+          await faceDetection.send({ image: videoRef.current });
+        }
       },
       width: 640,
       height: 480,
     });
 
     camera.start()
-      .then(() => setIsCameraReady(true))
+      .then(() => {
+        if (isMounted) setIsCameraReady(true);
+      })
       .catch((err) => {
         console.error("Camera failed:", err);
-        setCameraError(err.message || "Failed to access camera. Please ensure you have a webcam and have granted permissions.");
+        if (isMounted) setCameraError(err.message || "Failed to access camera. Please ensure you have a webcam and have granted permissions.");
       });
 
     return () => {
+      isMounted = false;
       camera.stop();
       faceDetection.close();
     };
-  }, [safeThreshold]);
+  }, []); // Empty dependency array to run only once
 
   return (
     <div className="relative w-full max-w-2xl mx-auto aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-800">

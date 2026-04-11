@@ -54,6 +54,14 @@ export default function App() {
   const sessionWarnings = useRef(0);
 
   useEffect(() => {
+    // Safety timeout: if loading takes more than 8 seconds, force show the app
+    const timer = setTimeout(() => {
+      if (loading) {
+        console.warn("Initialization taking too long, forcing load...");
+        setLoading(false);
+      }
+    }, 8000);
+
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
       if (u) {
         setUser(u);
@@ -61,10 +69,16 @@ export default function App() {
         subscribeToSessions(u.uid);
       } else {
         // Automatically sign in anonymously if no user
-        signInAnonymously(auth).catch(err => console.error("Anonymous sign-in failed:", err));
+        signInAnonymously(auth).catch(err => {
+          console.error("Anonymous sign-in failed:", err);
+          setLoading(false);
+        });
       }
     });
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
   }, []);
 
   const fetchUserData = async (uid: string) => {
@@ -196,12 +210,21 @@ export default function App() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="text-center">
-          <Eye className="w-16 h-16 text-blue-500 animate-pulse mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-white">SafeVision AI</h1>
-          <p className="text-slate-500 text-sm mt-2">Initializing Secure Session...</p>
-        </div>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-white p-8 rounded-[2rem] shadow-2xl border border-slate-100 flex flex-col items-center gap-6 max-w-xs w-full text-center"
+        >
+          <div className="relative">
+            <div className="w-16 h-16 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
+            <Eye className="w-6 h-6 text-blue-600 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">SafeVision AI</h1>
+            <p className="text-slate-500 text-sm mt-1">Setting up your vision monitor...</p>
+          </div>
+        </motion.div>
       </div>
     );
   }
