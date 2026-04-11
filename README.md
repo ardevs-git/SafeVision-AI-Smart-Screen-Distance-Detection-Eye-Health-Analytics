@@ -1,11 +1,6 @@
 # SafeVision AI
 ## Smart Screen Distance Detection & Eye Health Analytics System
 
-**Name:** Akash Kumar  
-**Roll No:** BCA2302001  
-**Course:** BCA Semester VI  
-**University:** Sri Balaji University, Pune  
-
 ---
 
 # Introduction
