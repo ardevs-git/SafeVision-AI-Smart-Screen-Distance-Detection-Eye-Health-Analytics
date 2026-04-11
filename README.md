@@ -1,47 +1,20 @@
-# 👁️ SafeVision AI  
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+</div>
 
-> A simple idea to protect your eyes from screen overuse — built using AI.
+# Run and deploy your AI Studio app
 
----
+This contains everything you need to run your app locally.
 
-## Why I Built This
+View your app in AI Studio: https://ai.studio/apps/64f25c72-532d-4fd8-81c4-58a4f9977327
 
-Honestly, I noticed something about myself (and almost everyone around me) — we use our phones way too close to our eyes.
+## Run Locally
 
-Over time, this leads to:
-- Eye strain  
-- Headaches  
-- Blurred vision  
+**Prerequisites:**  Node.js
 
-But the problem is… we don’t even realize it while using the phone.
 
-So I thought — what if the phone itself could warn us?
-
-That’s how **SafeVision AI** was born.
-
----
-
-## 💡 What This App Does
-
-SafeVision uses your phone’s **front camera** to detect how close your face is to the screen.
-
-If you’re too close, it simply:
-- ⚠️ Shows a warning  
-- 🔔 Sends a notification  
-
-That’s it — simple, but useful.
-
----
-
-## 🚀 How It Works
-
-```text
-Open the app  
-   ↓  
-Camera starts automatically  
-   ↓  
-Face is detected  
-   ↓  
-Distance is calculated  
-   ↓  
-Too close? → Warning appears 🚨
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

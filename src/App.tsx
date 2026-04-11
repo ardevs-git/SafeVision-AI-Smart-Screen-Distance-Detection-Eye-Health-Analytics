@@ -107,6 +107,7 @@ export default function App() {
   };
 
   const startSession = () => {
+    if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(10);
     sessionStartTime.current = Date.now();
     sessionDistances.current = [];
     sessionWarnings.current = 0;
@@ -114,6 +115,7 @@ export default function App() {
   };
 
   const stopSession = async () => {
+    if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(10);
     if (!sessionStartTime.current || !user) return;
 
     const endTime = Date.now();
@@ -166,7 +168,19 @@ export default function App() {
         Return JSON format: { "riskLevel": "...", "scoreImpact": ... }`,
         config: { responseMimeType: "application/json" }
       });
-      return JSON.parse(response.text);
+      
+      const text = response.text;
+      if (!text) throw new Error("Empty AI response");
+      
+      try {
+        return JSON.parse(text);
+      } catch (parseError) {
+        console.error("Failed to parse AI response:", text);
+        // Fallback logic if JSON is malformed
+        if (text.includes("High Risk")) return { riskLevel: "High Risk", scoreImpact: -3 };
+        if (text.includes("Moderate")) return { riskLevel: "Moderate", scoreImpact: -1 };
+        return { riskLevel: "Safe", scoreImpact: 0 };
+      }
     } catch (e) {
       console.error("AI Prediction failed", e);
       return { riskLevel: "Moderate", scoreImpact: -1 };
@@ -405,8 +419,8 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* Bottom Navigation (Mobile) */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-6 py-3 flex justify-around items-center z-40 sm:hidden">
+      {/* Bottom Navigation (Android Material 3 Style) */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-slate-100 px-4 py-3 pb-safe flex justify-around items-center z-40 sm:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
         <NavButton 
           active={view === 'camera'} 
           onClick={() => setView('camera')} 
@@ -455,11 +469,16 @@ export default function App() {
 function NavButton({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) {
   return (
     <button 
-      onClick={onClick}
-      className={`flex flex-col items-center gap-1 transition-colors ${active ? 'text-blue-600' : 'text-slate-400'}`}
+      onClick={() => {
+        if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(5);
+        onClick();
+      }}
+      className="flex flex-col items-center gap-1 flex-1 relative py-1"
     >
-      {React.cloneElement(icon as React.ReactElement, { className: 'w-6 h-6' })}
-      <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
+      <div className={`px-5 py-1 rounded-full transition-all duration-300 ${active ? 'bg-blue-100 text-blue-700' : 'text-slate-500'}`}>
+        {React.cloneElement(icon as React.ReactElement, { className: 'w-6 h-6' } as any)}
+      </div>
+      <span className={`text-[11px] font-medium transition-colors ${active ? 'text-blue-700 font-bold' : 'text-slate-500'}`}>{label}</span>
     </button>
   );
 }
@@ -470,7 +489,7 @@ function SideButton({ active, onClick, icon, tooltip }: { active: boolean, onCli
       onClick={onClick}
       className={`p-3 rounded-2xl transition-all group relative ${active ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30' : 'text-slate-400 hover:bg-slate-100'}`}
     >
-      {React.cloneElement(icon as React.ReactElement, { className: 'w-6 h-6' })}
+      {React.cloneElement(icon as React.ReactElement, { className: 'w-6 h-6' } as any)}
       <span className="absolute left-full ml-4 px-2 py-1 bg-slate-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap">
         {tooltip}
       </span>
