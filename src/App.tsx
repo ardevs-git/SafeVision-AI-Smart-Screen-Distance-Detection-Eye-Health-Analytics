@@ -36,7 +36,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const ai = GEMINI_API_KEY ? new GoogleGenAI({ apiKey: GEMINI_API_KEY }) : null;
 
 export default function App() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -157,6 +158,10 @@ export default function App() {
   };
 
   const predictRisk = async (duration: number, avgDistance: number, warnings: number) => {
+    if (!ai) {
+      console.warn("Gemini API key not found. Skipping AI analysis.");
+      return { riskLevel: "Safe", scoreImpact: 0 };
+    }
     try {
       const response = await ai.models.generateContent({
         model: "gemini-3-flash-preview",

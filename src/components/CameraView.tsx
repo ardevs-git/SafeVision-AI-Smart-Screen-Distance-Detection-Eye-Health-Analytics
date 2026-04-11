@@ -92,12 +92,22 @@ export default function CameraView({ onDistanceUpdate, safeThreshold }: CameraVi
     const camera = new Camera(videoRef.current, {
       onFrame: async () => {
         if (isMounted && videoRef.current) {
-          await faceDetection.send({ image: videoRef.current });
+          try {
+            await faceDetection.send({ image: videoRef.current });
+          } catch (e) {
+            console.error("Face detection send failed:", e);
+          }
         }
       },
       width: 640,
       height: 480,
+      facingMode: 'user'
     });
+
+    if (!window.isSecureContext) {
+      setCameraError("Camera access requires a secure connection (HTTPS). Please check your URL.");
+      return;
+    }
 
     camera.start()
       .then(() => {
@@ -105,7 +115,10 @@ export default function CameraView({ onDistanceUpdate, safeThreshold }: CameraVi
       })
       .catch((err) => {
         console.error("Camera failed:", err);
-        if (isMounted) setCameraError(err.message || "Failed to access camera. Please ensure you have a webcam and have granted permissions.");
+        let msg = "Failed to access camera.";
+        if (err.name === 'NotAllowedError') msg = "Camera permission denied. Please allow camera access in your browser settings.";
+        if (err.name === 'NotFoundError') msg = "No camera found on this device.";
+        if (isMounted) setCameraError(err.message || msg);
       });
 
     return () => {
